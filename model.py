@@ -367,8 +367,10 @@ import torch
 def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
     return torch.where(smoothed_distribution > 0, -smoothed_distribution * log_probabilities, torch.zeros_like(log_probabilities)).sum()
 
-# Step 62 - average_loss_over_non_pad_tokens (not yet solved)
-# TODO: implement
+# Step 62 - average_loss_over_non_pad_tokens
+import torch
+def average_loss_over_non_pad_tokens(total_loss, gold_token_ids, pad_id):
+    return total_loss / (gold_token_ids != pad_id).sum().clamp(min=1)
 
 # Step 63 - compute_token_accuracy_ignoring_pad (not yet solved)
 # TODO: implement
