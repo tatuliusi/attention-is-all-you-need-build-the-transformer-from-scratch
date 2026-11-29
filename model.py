@@ -377,8 +377,10 @@ import torch
 def compute_token_accuracy_ignoring_pad(log_probabilities, gold_token_ids, pad_id):
     return ((log_probabilities.argmax(dim=-1) == gold_token_ids) & (gold_token_ids != pad_id)).sum().float() / (gold_token_ids != pad_id).sum().clamp(min=1).float()
 
-# Step 64 - initialize_adam_optimizer_state (not yet solved)
-# TODO: implement
+# Step 64 - initialize_adam_optimizer_state
+import torch
+def initialize_adam_optimizer_state(parameter_list):
+    return {'m': [torch.zeros_like(p, requires_grad=False) for p in parameter_list], 'v': [torch.zeros_like(p, requires_grad=False) for p in parameter_list], 't': 0}
 
 # Step 65 - update_adam_first_moment (not yet solved)
 # TODO: implement
