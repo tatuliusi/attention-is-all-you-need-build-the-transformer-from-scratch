@@ -387,11 +387,21 @@ import torch
 def update_adam_first_moment(m_prev, grad, beta1):
     return (beta1 * m_prev + (1 - beta1) * grad).detach()
 
-# Step 66 - update_adam_second_moment (not yet solved)
-# TODO: implement
+# Step 66 - update_adam_second_moment
+import torch
 
-# Step 67 - apply_adam_bias_correction (not yet solved)
-# TODO: implement
+def update_adam_second_moment(v_prev, grad, beta2):
+    """Return v_t = beta2 * v_prev + (1 - beta2) * grad ** 2."""
+    with torch.no_grad():
+        return beta2 * v_prev + (1 - beta2) * grad ** 2
+
+# Step 67 - apply_adam_bias_correction
+import torch
+
+def apply_adam_bias_correction(m_t, v_t, beta1, beta2, step):
+    """Return bias-corrected (m_hat, v_hat) for Adam at the given step."""
+    # TODO: divide each moment by (1 - beta**step) using its respective beta
+    pass
 
 # Step 68 - compute_adam_parameter_update (not yet solved)
 # TODO: implement
