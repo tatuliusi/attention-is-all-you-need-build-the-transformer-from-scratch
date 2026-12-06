@@ -412,8 +412,46 @@ def compute_adam_parameter_update(m_hat, v_hat, learning_rate, epsilon):
     with torch.no_grad():
         return learning_rate * m_hat / (torch.sqrt(v_hat) + epsilon)
 
-# Step 69 - apply_adam_step_to_all_parameters (not yet solved)
-# TODO: implement
+# Step 69 - apply_adam_step_to_all_parameters
+import torch
+
+def update_adam_first_moment(m_prev, grad, beta1):
+    with torch.no_grad():
+        return beta1 * m_prev + (1 - beta1) * grad
+
+def update_adam_second_moment(v_prev, grad, beta2):
+    with torch.no_grad():
+        return beta2 * v_prev + (1 - beta2) * grad ** 2
+
+def apply_adam_bias_correction(m_t, v_t, beta1, beta2, step):
+    m_hat = m_t / (1 - beta1 ** step)
+    v_hat = v_t / (1 - beta2 ** step)
+    return m_hat, v_hat
+
+def compute_adam_parameter_update(m_hat, v_hat, learning_rate, epsilon):
+    with torch.no_grad():
+        return learning_rate * m_hat / (torch.sqrt(v_hat) + epsilon)
+
+def apply_adam_step_to_all_parameters(params, optimizer_state, learning_rate, beta1=0.9, beta2=0.98, epsilon=1e-9):
+    """Run one full Adam update over every parameter."""
+    optimizer_state['t'] += 1
+    step = optimizer_state['t']
+
+    for i, p in enumerate(params):
+        if p.grad is None:
+            continue
+        grad = p.grad
+
+        optimizer_state['m'][i] = update_adam_first_moment(optimizer_state['m'][i], grad, beta1)
+        optimizer_state['v'][i] = update_adam_second_moment(optimizer_state['v'][i], grad, beta2)
+
+        m_hat, v_hat = apply_adam_bias_correction(optimizer_state['m'][i], optimizer_state['v'][i], beta1, beta2, step)
+        delta = compute_adam_parameter_update(m_hat, v_hat, learning_rate, epsilon)
+
+        with torch.no_grad():
+            p.data -= delta
+
+    return optimizer_state
 
 # Step 70 - zero_all_parameter_gradients (not yet solved)
 # TODO: implement
